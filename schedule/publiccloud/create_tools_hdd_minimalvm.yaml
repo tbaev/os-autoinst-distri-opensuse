@@ -1,0 +1,15 @@
+---
+name: create_tools_hdd_minimalvm
+description: >
+  Prototype for poo#206424. Build the PC tools image from the SLES 16
+  Minimal-VM qcow2. The Minimal-VM image is an installed system, thus this
+  schedule has no installation step. Maintainer: qa-c@suse.de.
+schedule:
+  - installation/bootloader_uefi
+  - jeos/firstrun
+  - jeos/host_config
+  - console/suseconnect_scc
+  - publiccloud/prepare_minimalvm
+  - publiccloud/prepare_tools
+  - shutdown/cleanup_before_shutdown
+  - shutdown/shutdown

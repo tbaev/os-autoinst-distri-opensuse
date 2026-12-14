@@ -396,6 +396,7 @@ PUBLIC_CLOUD_MIGRATE_SLEM | boolean | false | Enable module for SL micro 6.x ver
 PUBLIC_CLOUD_NVIDIA | boolean | 0 | If enabled, nvidia module would be scheduled. This variable should be enabled only sle15SP4 and above.
 PUBLIC_CLOUD_PREPARE_TOOLS | boolean | false | Activate prepare_tools test module by setting this variable.
 PUBLIC_CLOUD_PROVIDER | string | "" | The type of the CSP (e.g. AZURE, EC2, GCE).
+PUBLIC_CLOUD_PYTHON_VERSION | string | "3.11" | Python version on the PC tools image, used by `publiccloud::utils::get_python_exec()` (e.g. `3.13` on SLE 16).
 PUBLIC_CLOUD_QAM | boolean | false |  1 : to identify jobs running to test "Maintenance" updates; 0 : for jobs testing "Latest" (in development). Used to control all behavioral implications which this brings.
 PUBLIC_CLOUD_QESAP_VERS | string | | Comma-separated list of qe-sap-deployment release versions to bake into the publiccloud_tools image local disk cache (see QESAP_CACHE_ROOT). Used only when building the PC tools image; empty means no caching.
 PUBLIC_CLOUD_REBOOT_TIMEOUT | integer | 600 | Number of seconds we wait for instance to reboot.
@@ -408,6 +409,7 @@ PUBLIC_CLOUD_RESOURCE_NAME | string | "openqa-vm" | The name we use when creatin
 PUBLIC_CLOUD_ROOT_DISK_SIZE | int |  | Set size of system disk in GiB for public cloud instance. Default size is 30 for Azure and 20 for GCE and EC2
 PUBLIC_CLOUD_SCC_ENDPOINT | string | "registercloudguest" | Name of binary which will be used to register image . Except default value only possible value is "SUSEConnect" anything else will lead to test failure!
 PUBLIC_CLOUD_SKIP_MU | boolean | false | Run tests without downloading/applying maintenance updates.
+PUBLIC_CLOUD_SKIP_IMG_PROOF | boolean | false | Do not install img-proof in `publiccloud/prepare_tools`. Only for prototype PC tools images, e.g. on SLE 16 (poo#206694).
 PUBLIC_CLOUD_SLES4SAP | boolean | false | If set, sles4sap test module is added to the job.
 PUBLIC_CLOUD_SSH_CONFIG | string | "publiccloud/ssh_config" | Allows to override the default ssh config template location.
 PUBLIC_CLOUD_SSH_KEY_ALGO | string | "" | SSH key algorithm used for public cloud testing. Supported values are `rsa` or `ed25519`.

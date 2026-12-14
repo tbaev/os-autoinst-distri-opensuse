@@ -647,12 +647,17 @@ sub ssh_update_transactional_system {
 
 get_python_exec()
 
-Returns the Python executable name for public cloud purposes. As of now, it returns "python3.11" by default.
+Returns the Python executable name for public cloud purposes. The default is "python3.11",
+the Python version of the SLE 15-SP7 tools image. To use a different version, set
+PUBLIC_CLOUD_PYTHON_VERSION (for example "3.13" on SLE 16).
+
+This function does not use VERSION to find the Python version. In consumer jobs, VERSION is
+the version of the system under test, not the version of the tools image.
 
 =cut
 
 sub get_python_exec {
-    my $version = '3.11';
+    my $version = get_var('PUBLIC_CLOUD_PYTHON_VERSION', '3.11');
     return "python$version";
 }
 

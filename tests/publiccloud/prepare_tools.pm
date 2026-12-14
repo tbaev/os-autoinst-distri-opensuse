@@ -35,13 +35,18 @@ sub run {
     ensure_ca_certificates_suse_installed();
 
     # Install prerequisite packages test
-    zypper_call('-q in python-img-proof python-img-proof-tests');
     record_info('python exec', script_output("$python_exec --version"));
 
-    assert_script_run("img-proof list");
-    my $img_proof_ver = script_output('img-proof --version');
-    record_info('img-proof', $img_proof_ver);
-    set_var('PUBLIC_CLOUD_IMG_PROOF_VER', $img_proof_ver =~ /img-proof, version ([\d\.]+)/);
+    if (get_var('PUBLIC_CLOUD_SKIP_IMG_PROOF')) {
+        record_info('img-proof', 'PUBLIC_CLOUD_SKIP_IMG_PROOF is set. img-proof is not installed (poo#206694).');
+    }
+    else {
+        zypper_call('-q in python-img-proof python-img-proof-tests');
+        assert_script_run("img-proof list");
+        my $img_proof_ver = script_output('img-proof --version');
+        record_info('img-proof', $img_proof_ver);
+        set_var('PUBLIC_CLOUD_IMG_PROOF_VER', $img_proof_ver =~ /img-proof, version ([\d\.]+)/);
+    }
 
     systemctl('enable --now docker');
     assert_script_run('podman ps');
@@ -159,6 +164,11 @@ Activate this test module by setting this variable.
 
 The URL to the cloud:tools repo (optional).
 (e.g. http://download.opensuse.org/repositories/Cloud:/Tools/openSUSE_Tumbleweed/Cloud:Tools.repo)
+
+=head2 PUBLIC_CLOUD_SKIP_IMG_PROOF
+
+Do not install img-proof (optional). Only for prototype images, for example on
+SLE 16 where img-proof is not available (poo#206694).
 
 =head2 README
 

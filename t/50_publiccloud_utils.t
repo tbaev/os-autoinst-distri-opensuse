@@ -179,7 +179,14 @@ subtest '[is_ec2_xen] instance type matching' => sub {
 # --- pure helpers -------------------------------------------------------------
 
 subtest '[get_python_exec] default version' => sub {
-    like(get_python_exec(), qr{^python\d+\.\d+$}, 'returns pythonXX.YY');
+    _unset('PUBLIC_CLOUD_PYTHON_VERSION');
+    is(get_python_exec(), 'python3.11', 'default is python3.11');
+};
+
+subtest '[get_python_exec] PUBLIC_CLOUD_PYTHON_VERSION' => sub {
+    set_var('PUBLIC_CLOUD_PYTHON_VERSION', '3.13');
+    is(get_python_exec(), 'python3.13', 'uses PUBLIC_CLOUD_PYTHON_VERSION');
+    _unset('PUBLIC_CLOUD_PYTHON_VERSION');
 };
 
 subtest '[get_ssh_private_key_path] depends on provider/LTP' => sub {
