@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: FSFAP
 
 # Package: netcat-openbsd git-core chrony gcc sudo wget python3 haveged
-# python3-pip python3-devel python3-pytest podman docker jq rsync unzip
+# python3-pip python3-devel python3-pytest podman docker jq rsync unzip which
 # Summary: Install the base packages of the PC tools image on a Minimal-VM image
 #
 # Maintainer: QE-C team <qa-c@suse.de>
@@ -36,11 +36,13 @@ sub run {
 
     # The package names come from data/autoyast_sle15/pc_tools.xml.
     # SLE 16 replaces ntp with chrony.
+    # The Minimal-VM image does not contain which. The Google Cloud SDK
+    # installer and the publiccloud CLI tests need it.
     my $python_pkg = get_python_exec() =~ s/^python(\d+)\.(\d+)$/python$1$2/r;
     my @packages = (
         qw(netcat-openbsd git-core chrony gcc sudo wget python3 haveged),
         map({ "$python_pkg-$_" } qw(pip devel pytest)),
-        qw(podman docker jq rsync unzip),
+        qw(podman docker jq rsync unzip which),
     );
 
     # Install each package separately. Thus the result shows all missing packages.
