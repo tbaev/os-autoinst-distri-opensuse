@@ -125,6 +125,8 @@ EOT
     record_info('Ansible', script_output('ansible --version'));
 
     my $kubectl_version = get_var('KUBECTL_VERSION', '1.35');
+    record_info('kube packages', script_output('zypper -n se -s kube 2>&1', proceed_on_failure => 1));
+    record_info('kubectl provides', script_output('zypper -n se -s --provides /usr/bin/kubectl 2>&1', proceed_on_failure => 1));
     zypper_call("in kubernetes$kubectl_version-client");
     record_info('kubectl', script_output('kubectl version --client=true'));
 
