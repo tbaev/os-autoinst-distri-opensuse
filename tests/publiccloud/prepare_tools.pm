@@ -88,9 +88,11 @@ sub run {
 
     my $terraform_version = get_var('TERRAFORM_VERSION', '1.5.7');
     # Terraform in a container
+    # SELinux on SLE 16 blocks access of the container to /root. label=disable stops the SELinux separation
+    # for the Terraform and OpenTofu containers only.
     my $terraform_wrapper = <<EOT;
 #!/bin/bash -e
-podman run --rm -w=\$PWD -v /root/:/root/ --env-host=true docker.io/hashicorp/terraform:$terraform_version \$@
+podman run --rm -w=\$PWD -v /root/:/root/ --security-opt label=disable --env-host=true docker.io/hashicorp/terraform:$terraform_version \$@
 EOT
     create_script_file('terraform', '/usr/local/bin/terraform', $terraform_wrapper);
     validate_script_output("terraform -version", qr/$terraform_version/);
@@ -100,7 +102,7 @@ EOT
     # opentofu in a container
     my $opentofu_wrapper = <<EOT;
 #!/bin/bash -e
-podman run --rm -w=\$PWD -v /root/:/root/ --env-host=true ghcr.io/opentofu/opentofu:$opentofu_version \$@
+podman run --rm -w=\$PWD -v /root/:/root/ --security-opt label=disable --env-host=true ghcr.io/opentofu/opentofu:$opentofu_version \$@
 EOT
 
     create_script_file('tofu', '/usr/local/bin/tofu', $opentofu_wrapper);
