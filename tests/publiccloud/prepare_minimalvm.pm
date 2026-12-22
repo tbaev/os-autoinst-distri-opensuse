@@ -14,6 +14,7 @@ use testapi;
 use serial_terminal 'select_serial_terminal';
 use utils 'zypper_call';
 use publiccloud::utils 'get_python_exec';
+use bootloader_setup 'change_grub_config';
 
 sub record_facts {
     my %facts = (
@@ -48,6 +49,10 @@ sub run {
     # Install each package separately. Thus the result shows all missing packages.
     my @missing = grep { zypper_call("in $_", exitcode => [0, 104], timeout => 600) == 104 } @packages;
     record_info('missing', join("\n", @missing) || 'none', result => @missing ? 'fail' : 'ok');
+
+    # jeos/host_config sets GRUB_TIMEOUT=-1. The consumers set KEEP_GRUB_TIMEOUT=1
+    # and do not press a key in GRUB. Use the timeout of pc_tools.xml.
+    change_grub_config('=.*', '=1', '^GRUB_TIMEOUT=', '', 1);
 }
 
 sub test_flags {
@@ -66,5 +71,7 @@ packages instead, before publiccloud/prepare_tools.
 The module records facts about the image first and does not change the system
 for them. The module does not fail when a package is missing. It records the
 missing packages.
+
+At the end, the module sets the GRUB timeout to 1 second, as pc_tools.xml does.
 
 =cut
