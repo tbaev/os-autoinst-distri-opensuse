@@ -125,9 +125,17 @@ EOT
     record_info('Ansible', script_output('ansible --version'));
 
     my $kubectl_version = get_var('KUBECTL_VERSION', '1.35');
-    record_info('kube packages', script_output('zypper -n se -s kube 2>&1', proceed_on_failure => 1));
-    record_info('kubectl provides', script_output('zypper -n se -s --provides /usr/bin/kubectl 2>&1', proceed_on_failure => 1));
-    zypper_call("in kubernetes$kubectl_version-client");
+    if (is_sle('>=16')) {
+        # SLE 16 has no kubectl package. Get the latest patch release of $kubectl_version from upstream.
+        my $kubectl_curl = "curl $curl_opts -fsSL";
+        my $kubectl_release = script_output("$kubectl_curl https://dl.k8s.io/release/stable-$kubectl_version.txt");
+        my $kubectl_url = "https://dl.k8s.io/release/$kubectl_release/bin/linux/amd64/kubectl";
+        assert_script_run("$kubectl_curl $kubectl_url -o /usr/local/bin/kubectl");
+        assert_script_run("echo \"\$($kubectl_curl $kubectl_url.sha256)  /usr/local/bin/kubectl\" | sha256sum --check");
+        assert_script_run('chmod +x /usr/local/bin/kubectl');
+    } else {
+        zypper_call("in kubernetes$kubectl_version-client");
+    }
     record_info('kubectl', script_output('kubectl version --client=true'));
 
     # Remove persistent net rules, necessary to boot the x86_64 image in the aarch64 test runs
