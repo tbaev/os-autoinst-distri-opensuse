@@ -139,7 +139,7 @@ EOT
     record_info('kubectl', script_output('kubectl version --client=true'));
 
     # Remove persistent net rules, necessary to boot the x86_64 image in the aarch64 test runs
-    assert_script_run('rm /etc/udev/rules.d/70-persistent-net.rules');
+    assert_script_run('rm -f /etc/udev/rules.d/70-persistent-net.rules');
 
     # Optionally bake qe-sap-deployment release versions into the local disk cache,
     # so that downstream jobs requesting these versions can reuse them without
